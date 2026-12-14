@@ -212,7 +212,7 @@ defmodule Phoenix.LiveDashboard.PageLive do
           <form id="node-selection" phx-change="select_node" phx-auto-recover="ignore">
             <label for="node-select">Selected node</label>
             <select name="node" class="custom-select custom-select-sm" id="node-select">
-              <%= options_for_select(@menu.nodes, @page.node) %>
+              <%= options_for_select(grouped_nodes(@menu.nodes), @page.node) %>
             </select>
           </form>
         </div>
@@ -262,7 +262,7 @@ defmodule Phoenix.LiveDashboard.PageLive do
 
   @impl true
   def handle_info({:nodeup, _, _}, socket) do
-    {:noreply, assign(socket, nodes: nodes())}
+    {:noreply, update_menu(socket, nodes: nodes())}
   end
 
   def handle_info({:nodedown, _, _}, socket) do
@@ -361,7 +361,7 @@ defmodule Phoenix.LiveDashboard.PageLive do
       |> put_flash(:error, "Node #{socket.assigns.page.node} disconnected.")
       |> redirect_to_current_node()
     else
-      assign(socket, nodes: nodes())
+      update_menu(socket, nodes: nodes())
     end
   end
 

@@ -177,4 +177,30 @@ defmodule Phoenix.LiveDashboard.Helpers do
   All connected nodes (including the current node).
   """
   def nodes(), do: [node()] ++ Node.list(:connected)
+
+  @doc """
+  Groups nodes by their name (the part before `@`).
+
+  Nodes sharing a name with other nodes are returned as a
+  `{name, nodes}` tuple, while nodes with a unique name are
+  returned as is. The original order of the nodes is preserved.
+  The result can be given to `options_for_select/2`.
+  """
+  def grouped_nodes(nodes) do
+    groups = Enum.group_by(nodes, &node_name/1)
+
+    nodes
+    |> Enum.map(&node_name/1)
+    |> Enum.uniq()
+    |> Enum.map(fn name ->
+      case Map.fetch!(groups, name) do
+        [node] -> node
+        nodes -> {name, nodes}
+      end
+    end)
+  end
+
+  defp node_name(node) do
+    node |> Atom.to_string() |> String.split("@", parts: 2) |> hd()
+  end
 end

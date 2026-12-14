@@ -85,6 +85,35 @@ defmodule Phoenix.LiveDashboard.HelpersTest do
     assert formatted == "16 B" or formatted == "32 B"
   end
 
+  test "grouped_nodes/1" do
+    assert grouped_nodes([]) == []
+    assert grouped_nodes([:nonode@nohost]) == [:nonode@nohost]
+
+    assert grouped_nodes([
+             :"authz@10.0.0.1",
+             :"web@10.0.0.1",
+             :"authz@10.0.0.2",
+             :"billing@10.0.0.3"
+           ]) == [
+             {"authz", [:"authz@10.0.0.1", :"authz@10.0.0.2"]},
+             :"web@10.0.0.1",
+             :"billing@10.0.0.3"
+           ]
+
+    html =
+      [:"authz@10.0.0.1", :"authz@10.0.0.2", :"web@10.0.0.1"]
+      |> grouped_nodes()
+      |> Phoenix.HTML.Form.options_for_select(:"authz@10.0.0.2")
+      |> Phoenix.HTML.safe_to_string()
+
+    assert html ==
+             ~s|<optgroup label="authz">| <>
+               ~s|<option value="authz@10.0.0.1">authz@10.0.0.1</option>| <>
+               ~s|<option selected value="authz@10.0.0.2">authz@10.0.0.2</option>| <>
+               ~s|</optgroup>| <>
+               ~s|<option value="web@10.0.0.1">web@10.0.0.1</option>|
+  end
+
   test "format_path/1" do
     assert format_path("") == ""
     assert format_path("command -a -b") == "command -a -b"
